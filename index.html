@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>🎁</title>
+<meta name="claude:search" content="Подарок-открытка: букет лилий из русских букв на чёрном фоне. Нажмите «Открыть подарок», цветы распустятся, букет можно вращать пальцем.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: full-screen canvas, message and button at the bottom */
+:root{--bg:#030403;--fg:#f3efe9;--mute:#9aa59b;--btn:#1c1f1d;color-scheme:dark}
+html,body{height:100%;background:var(--bg);color:var(--fg);overflow:hidden}
+body{font-family:system-ui,sans-serif}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.ui{position:absolute;left:0;right:0;bottom:0;padding-block:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));text-align:center;pointer-events:none}
+#msg{position:static;display:block;margin:0 auto;width:84px;height:84px}
+small{display:block;margin-top:8px;color:var(--mute)}
+button{pointer-events:auto;margin-top:18px;background:var(--btn);color:var(--fg);border:1px solid #3a403c;border-radius:14px;padding:15px 40px;font:600 17px system-ui,sans-serif;cursor:pointer}
+button:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Букет лилий из букв"></canvas>
+<div class="ui">
+  <canvas id="msg" hidden role="img" aria-label="Смайлик с языком из букв"></canvas>
+  <button id="open">Открыть подарок</button>
+</div>
+<script>
+const LETTERS=[..."СИЯЮЩИЕЛИЛИИМЕЧТАТЬЛЮБИТЬЦВЕСТИ"];
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const pts=[];
+const add=(p)=>{p.ch=LETTERS[pts.length%LETTERS.length];p.d=rnd();p.s=[(rnd()-.5)*14,(rnd()-.5)*14,(rnd()-.5)*14];pts.push(p)};
+const norm=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+// head: centre, axis
+const heads=[[[0,4.3,-.3],[0,.6,.8]],[[-2.7,2.9,.2],[-.5,.4,.8]],[[2.7,2.9,.2],[.5,.4,.8]],[[-1.4,1.4,1.5],[-.2,.1,1]],[[1.5,1.5,1.4],[.2,.1,1]],[[0,2.6,.9],[0,.3,1]],[[-1.6,3.9,-.9],[-.3,.6,.7]],[[1.6,3.9,-.9],[.3,.6,.7]],[[-3.1,1.2,-.2],[-.8,.1,.6]],[[3.1,1.2,-.2],[.8,.1,.6]],[[0,.7,1.9],[0,-.2,1]]];
+const TIE=[0,-1.6,0];
+for(const [c,ax] of heads){
+  const n=norm(ax),u=norm(cross(n,[0.3,0,1])),v=cross(n,u);
+  for(let k=0;k<6;k++){
+    const a=k*Math.PI/3+(k%2)*.1,dir=u.map((x,i)=>x*Math.cos(a)+v[i]*Math.sin(a)),side=cross(n,dir);
+    for(let j=0;j<65;j++){
+      const t=Math.sqrt(rnd()),w=(rnd()*2-1);
+      const wid=Math.sin(Math.PI*Math.min(t,.97))*(k%2?.55:.4)*w;
+      const open=[0,1,2].map(i=>c[i]+dir[i]*(t*1.7)+n[i]*(Math.sin(t*2.4)*.8-t*t*.25+w*w*.12)+side[i]*wid);
+      const bud=[0,1,2].map(i=>c[i]+dir[i]*(Math.sin(t*3)*.35)+n[i]*(t*1.7)+side[i]*wid*.4);
+      const mid=Math.abs(w)<.12,edge=Math.abs(w)>.82;
+      const col=edge?"#ffffff":t<.25?"#c9e28a":mid?"#ff5f8a":rnd()<.5?"#f08cab":"#c97a92";
+      add({open,bud,col,petal:true});
+    }
+    // stamen
+    for(let j=1;j<=7;j++){const t=j/7;const open=[0,1,2].map(i=>c[i]+n[i]*t*1.3+dir[i]*t*t*.6);add({open,bud:c.map((x,i)=>x+n[i]*t),col:j>5?'#ffab40':'#dff0b0',petal:true})}
+  }
+  for(let j=0;j<110;j++){const t=rnd();const p=[0,1,2].map(i=>TIE[i]+(c[i]-TIE[i])*t+(rnd()-.5)*.16);add({open:p,bud:p,col:rnd()<.5?'#6fbf7a':'#9bd8a0'})}
+}
+for(let j=0;j<420;j++){const t=rnd(),x=(rnd()-.5),z=(rnd()-.5);const p=[x*(.4+t*.9),-1.6-t*3,z*(.4+t*.9)];add({open:p,bud:p,col:rnd()<.5?'#5aa866':'#8fce93'})}
+for(let j=0;j<14;j++){const a=j*.45,d=[Math.cos(a),0,Math.sin(a)];for(let k=0;k<90;k++){const t=rnd(),w=(rnd()*2-1)*Math.sin(Math.PI*t)*.35;const p=[d[0]*t*3.4-d[2]*w,-.8+t*2.6-t*t*1.2,d[2]*t*3.4+d[0]*w];add({open:p,bud:p,col:rnd()<.5?'#3f8a50':'#62a86c'})}}
+for(let j=0;j<60;j++){add({ch:'',open:[(rnd()-.5)*1.1,-1.6+(rnd()-.5)*.25,(rnd()-.5)*1.1],col:'#ff7f9f'});const p=pts[pts.length-1];p.bud=p.open}
+const dust=Array.from({length:90},()=>({x:rnd(),y:rnd(),ch:LETTERS[rnd()*LETTERS.length|0],f:rnd()*6}));
+let W,H,opened=0,start=0,yaw=0,vel=0,pitch=.25,drag=null;
+function sticker(){
+  const N=24,C=5,o=document.createElement('canvas'),big=o.getContext('2d');o.width=o.height=N*8;
+  big.font=`${N*7}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;big.textAlign='center';big.textBaseline='middle';big.fillText('😜',N*4,N*4+8);
+  const sm=document.createElement('canvas');sm.width=sm.height=N;const s=sm.getContext('2d');s.drawImage(o,0,0,N,N);
+  const d=s.getImageData(0,0,N,N).data,m=document.getElementById('msg'),x=m.getContext('2d');m.width=m.height=N*C*3;x.scale(3,3);
+  x.font=`900 ${C+1}px monospace`;x.textAlign='center';x.textBaseline='middle';let n=0;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=(j*N+i)*4;if(d[k+3]<110)continue;
+    const c=`rgb(${d[k]},${d[k+1]},${d[k+2]})`;x.fillStyle=c;x.globalAlpha=.3;x.fillRect(i*C,j*C,C,C);x.globalAlpha=1;x.fillText(LETTERS[n++%LETTERS.length],i*C+C/2,j*C+C/2)}
+}
+sticker();
+function size(){const r=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0)}
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+function draw(now){
+  const time=now/1000,el=opened?(calm?20:(now-start)/1000):0;
+  g.fillStyle='#030403';g.fillRect(0,0,W,H);
+  g.textAlign='center';g.textBaseline='middle';
+  g.font='600 9px monospace';g.fillStyle='#e8d9de';
+  for(const d of dust){g.globalAlpha=.12+.2*(1+Math.sin(time+d.f))/2;g.fillText(d.ch,d.x*W,((d.y+(calm?0:time*.008))%1)*H)}
+  if(!drag&&!calm){yaw+=vel;vel*=.95;}
+  const sway=yaw+(calm?0:Math.sin(el*.45)*.4),sc=Math.min(W/10,(H-200)/10.2),cy=(H-170)/2+20,cs=Math.cos(sway),sn=Math.sin(sway),list=[];
+  const fs=Math.max(7,sc*.22);
+  for(const p of pts){
+    const gather=ease((el-p.d*1.2)/2),bloom=ease((el-2.4-p.d*.8)/2.6);
+    const q=[0,1,2].map(i=>{const t=p.bud[i]+(p.open[i]-p.bud[i])*bloom;return p.s[i]+(t-p.s[i])*gather});
+    const x=q[0]*cs+q[2]*sn,z=-q[0]*sn+q[2]*cs,y=q[1]-.2;
+    const cp=Math.cos(pitch),sp=Math.sin(pitch),yy=y*cp-z*sp,zz=y*sp+z*cp,f=14/(14-zz);
+    list.push([zz,W/2+x*sc*f,cy-yy*sc*f,p,opened?gather:0]);
+  }
+  list.sort((a,b)=>a[0]-b[0]);
+  g.font=`700 ${fs}px monospace`;
+  for(const [z,x,y,p,k] of list){
+    if(!opened)continue;
+    g.globalAlpha=Math.max(.25,Math.min(1,.7+z*.12))*(.3+.7*k);g.fillStyle=p.col;g.fillText(p.ch||'•',x,y);
+  }
+  g.globalAlpha=1;
+  requestAnimationFrame(draw);
+}
+const btn=document.getElementById('open'),msg=document.getElementById('msg');
+btn.onclick=()=>{opened=1;start=performance.now();btn.hidden=true;
+  setTimeout(()=>msg.hidden=false,calm?0:4200)};
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];vel=0;cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(drag===null)return;vel=(e.clientX-drag[0])*.008;yaw+=vel;pitch=Math.max(-1.3,Math.min(1.45,pitch+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY]};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+addEventListener('resize',size);size();requestAnimationFrame(draw);
+</script>
+</body>
+</html>
